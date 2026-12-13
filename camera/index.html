@@ -33,12 +33,13 @@ footer{display:flex;justify-content:space-between;align-items:center;padding:4px
 </head>
 <body>
 <main>
-<header><button class="round" id="flash" aria-label="Flash" disabled>⚡︎</button><button class="round" id="menu" aria-label="Menu">•••</button></header>
+<header><button class="round" id="flash" aria-label="Flash" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button><button class="round" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button></header>
 <div id="view"><video id="cam" autoplay playsinline muted></video><p id="msg">Starting camera…</p><div id="dial"><span id="name"></span></div></div>
-<nav id="zoom"><button id="flip" aria-label="Flip camera" style="font-size:20px">⟲</button></nav>
-<footer><button id="thumb" aria-label="Last capture"></button><button id="shot" aria-label="Capture"></button><button class="round" id="mode" aria-label="Switch photo or video">🎥</button></footer>
+<nav id="zoom"><button id="flip" aria-label="Flip camera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></button></nav>
+<footer><button id="thumb" aria-label="Last capture"></button><button id="shot" aria-label="Capture"></button><button class="round" id="mode" aria-label="Switch photo or video"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></button></footer>
 </main>
 <script>
+if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname))location.replace(location.href.replace('http:','https:'));
 const $=id=>document.getElementById(id), cam=$('cam');
 // name, dot color, saturate, contrast, brightness, sepia
 const F=[['NATURAL','#ddd',1,1,1,0],['ONYX','#777',0,1.25,.95,0],['SILVER','#bbb',0,.95,1.1,0],['WARM','#c8793f',1.15,1,1.02,.3],['VIVID','#d0453a',1.5,1.1,1,0],['FADE','#8a9a8c',.7,.85,1.1,.1]];
@@ -67,7 +68,7 @@ async function start(deviceId){
     ultra=list.find(d=>d.kind==='videoinput'&&/ultra/i.test(d.label));
     document.querySelector('[data-z="0.5"]').disabled=facing==='user'||!ultra;
     $('flash').disabled=!stream.getVideoTracks()[0].getCapabilities?.().torch;
-  }catch(e){$('msg').textContent='Camera unavailable. Allow camera access, and open this page over https.'}
+  }catch(e){$('msg').textContent=!isSecureContext?'This page is not secure. Turn on HTTPS for your site.':e.name==='NotAllowedError'?'Camera blocked. Allow it in your browser site settings, then reload.':'Camera unavailable ('+e.name+'). Close other camera apps, then reload.'}
   paint();
 }
 async function setZoom(z){
@@ -105,7 +106,7 @@ function photo(){
 function keep(blob,ext){
   last=new File([blob],`IMG_${Date.now()}.${ext}`,{type:blob.type});
   $('thumb').style.backgroundImage=ext==='jpg'?`url(${URL.createObjectURL(blob)})`:'none';
-  $('thumb').textContent=ext==='jpg'?'':'▶';
+  $('thumb').innerHTML=ext==='jpg'?'':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
 }
 function record(){
   if(rec){rec.stop();return}
@@ -121,7 +122,7 @@ $('thumb').onclick=()=>{
   if(navigator.canShare?.({files:[last]}))return navigator.share({files:[last]}).catch(()=>{});
   const a=document.createElement('a');a.href=URL.createObjectURL(last);a.download=last.name;a.click();
 };
-$('mode').onclick=()=>{if(rec)return;video=!video;filter=0;zoom=1;digital=1;$('mode').textContent=video?'📷':'🎥';document.querySelector('main').classList.toggle('vid',video);start()};
+$('mode').onclick=()=>{if(rec)return;video=!video;filter=0;zoom=1;digital=1;$('mode').innerHTML=video?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>';document.querySelector('main').classList.toggle('vid',video);start()};
 $('flip').onclick=()=>{if(rec)return;facing=facing==='user'?'environment':'user';zoom=1;digital=1;start()};
 let torch=false;
 $('flash').onclick=()=>{torch=!torch;stream.getVideoTracks()[0].applyConstraints({advanced:[{torch}]});$('flash').style.color=torch?'#ffd60a':''};
