@@ -7,12 +7,11 @@
 
 :root {
   --bg: #000;
-  --surface: #111;
-  --pill-bg: rgba(28, 28, 30, 0.85);
-  --pill-track: rgba(28, 28, 30, 0.72);
+  --surface: #121214;
+  --pill-bg: rgba(28, 28, 30, 0.72);
   --pill-active: #2c2c2e;
   --accent: #ffd60a;
-  --danger: #ff453a;
+  --danger: #ff3b30;
   --text: #fff;
   --muted: rgba(255, 255, 255, 0.62);
   --border: rgba(255, 255, 255, 0.12);
@@ -34,6 +33,7 @@ html, body {
 }
 
 main {
+  position: relative;
   height: 100vh;
   height: 100dvh;
   max-width: 430px;
@@ -52,7 +52,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.3;
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -60,10 +60,21 @@ button:disabled {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--pill-bg);
+  background: transparent;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.mode-btn {
+  width: 44px;
+  height: 44px;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vid .mode-btn {
+  background: #242426;
 }
 
 .round-sm {
@@ -74,10 +85,11 @@ button:disabled {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 #flash .slash {
-  opacity: 1;
+  opacity: 0.85;
 }
 
 #flash.on {
@@ -93,7 +105,23 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 4px 8px;
+  padding: 0 4px 10px;
+  z-index: 15;
+}
+
+.vid header {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 20px);
+  left: 22px;
+  right: 22px;
+  padding: 0;
+}
+
+.vid header .round {
+  background: rgba(18, 18, 20, 0.44);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .status-pills {
@@ -112,7 +140,7 @@ header {
   letter-spacing: 0.06em;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
 
@@ -143,10 +171,28 @@ header {
   position: relative;
   flex: 1;
   min-height: 0;
-  border-radius: 28px;
+  border-radius: 30px;
   overflow: hidden;
   background: var(--surface);
   touch-action: none;
+}
+
+.vid #view {
+  border-radius: 34px;
+  margin-bottom: 10px;
+}
+
+/* Soft bottom vignette inside viewfinder so filter dial stays readable */
+#view::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 video#cam {
@@ -166,6 +212,7 @@ video#cam {
   pointer-events: none;
   opacity: 0;
   transition: opacity 300ms var(--ease-out);
+  z-index: 1;
 }
 
 #xfade.instant {
@@ -178,6 +225,7 @@ video#cam {
   background: #000;
   opacity: 0;
   pointer-events: none;
+  z-index: 5;
 }
 
 #focus-ring {
@@ -193,6 +241,7 @@ video#cam {
   transform: scale(1.25);
   transition: opacity 220ms ease, transform 220ms var(--ease-out);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  z-index: 4;
 }
 
 #focus-ring.show {
@@ -207,7 +256,7 @@ video#cam {
   transform: translateX(-50%);
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--accent);
   font-size: 12px;
@@ -217,16 +266,22 @@ video#cam {
   pointer-events: none;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  z-index: 5;
+}
+
+.vid #zoom-badge {
+  top: 64px;
 }
 
 #msg {
   position: absolute;
-  inset: 34% 24px auto;
+  inset: 38% 24px auto;
   text-align: center;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   font-weight: 500;
   pointer-events: none;
+  z-index: 6;
 }
 
 #toast {
@@ -237,14 +292,18 @@ video#cam {
   max-width: calc(100% - 28px);
   padding: 6px 12px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.78);
+  background: rgba(0, 0, 0, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
   font-size: 12px;
   font-weight: 500;
   text-align: center;
   pointer-events: none;
-  z-index: 6;
+  z-index: 7;
+}
+
+.vid #toast {
+  top: 102px;
 }
 
 /* Filter dial */
@@ -252,9 +311,10 @@ video#cam {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 8px;
-  height: 98px;
+  bottom: 10px;
+  height: 104px;
   touch-action: pan-y;
+  z-index: 4;
 }
 
 .vid #dial {
@@ -269,12 +329,13 @@ video#cam {
   background: var(--accent);
   color: #000;
   padding: 3px 9px;
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 #dots {
@@ -291,18 +352,21 @@ video#cam {
   height: 24px;
   margin-left: -12px;
   border-radius: 50%;
-  border: 4px solid rgba(0, 0, 0, 0.68);
-  outline: 1px solid rgba(255, 255, 255, 0.55);
-  transition: transform 250ms var(--ease-out), opacity 250ms ease;
+  background: radial-gradient(circle at 38% 34%, rgba(255, 255, 255, 0.92) 0%, var(--dot-c, #bbb) 34%, rgba(16, 16, 18, 0.94) 80%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 0 0 3px rgba(0, 0, 0, 0.48);
+  transition: transform 260ms var(--ease-out), opacity 250ms ease;
 }
 
 .dot.on {
-  outline: 0;
-  border: 0;
+  width: 44px;
+  height: 44px;
+  margin: -10px 0 0 -22px;
+  border-radius: 0;
   background: none !important;
-  width: 38px;
-  height: 38px;
-  margin: -7px 0 0 -19px;
+  border: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 10, 0.48));
 }
 
 .dot svg {
@@ -320,19 +384,32 @@ video#cam {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 6px;
+  gap: 6px;
+  padding: 12px 10px 8px;
+  z-index: 15;
+}
+
+.vid #zoom {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: calc(env(safe-area-inset-bottom) + 120px);
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(20, 20, 22, 0.36);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .z-track {
   position: relative;
   flex: 1;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
 }
 
 .z-pill {
@@ -349,6 +426,10 @@ video#cam {
   z-index: 0;
 }
 
+.vid .z-pill {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 .z-pill.no-anim {
   transition: none !important;
 }
@@ -362,22 +443,28 @@ video#cam {
   z-index: 1;
   flex: 1;
   min-width: 44px;
-  height: 32px;
+  height: 34px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.86);
   font-variant-numeric: tabular-nums;
   transition: color 220ms ease, font-size 220ms ease;
 }
 
+.z-btn:disabled {
+  opacity: 0.34;
+}
+
 .z-btn.on {
   color: var(--accent);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* Footer row */
 footer {
+  height: 84px;
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -395,7 +482,7 @@ footer {
 #thumb-inner {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 11px;
   background: #1c1c1e center / cover no-repeat;
   border: 1px solid rgba(255, 255, 255, 0.14);
   display: grid;
@@ -428,10 +515,10 @@ footer {
   width: 74px;
   height: 74px;
   border-radius: 50%;
-  border: 5px solid #333;
+  border: 4px solid #2c2c2e;
   display: grid;
   place-items: center;
-  padding: 4px;
+  padding: 3px;
   background: #000;
   transition: border-color 180ms ease;
 }
@@ -440,12 +527,14 @@ footer {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(#fff 35%, #a8a8a8);
+  background: radial-gradient(circle at 50% 48%, #ffffff 30%, #bdbdbd 80%, #8e8e93 100%);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.65);
   transition: border-radius 180ms var(--ease-out), transform 180ms var(--ease-out), background 180ms ease;
 }
 
 .vid .shot-core {
-  background: radial-gradient(#ff453a 55%, #900);
+  background: radial-gradient(circle at 50% 45%, #ff453a 0%, #dc1e18 68%, #7a0909 100%);
+  box-shadow: 0 0 18px rgba(255, 59, 48, 0.35);
 }
 
 #shot:active .shot-core {
