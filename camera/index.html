@@ -7,15 +7,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Camera</title>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=2">
+<script>
+window.__camBooted = false;
+window.addEventListener('error', function (e) {
+  var m = document.getElementById('msg');
+  if (!m || window.__camBooted) return;
+  var src = e.target && (e.target.src || e.target.href);
+  m.textContent = src
+    ? 'Failed to load: ' + String(src).split('/').pop().split('?')[0]
+    : 'Startup error: ' + (e.message || 'Check app.js');
+}, true);
+</script>
 </head>
 <body>
 <main id="app">
   <header>
     <button class="round" id="flash" aria-label="Toggle flash" aria-pressed="false" disabled>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M13 2 4 14h7l-1 8 9-12h-7z"/>
-        <path class="slash" d="M3 3l18 18"/>
+        <path class="slash" d="M4 4l16 16"/>
       </svg>
     </button>
 
@@ -28,7 +39,7 @@
 
     <button class="round" id="menu" aria-label="Camera settings and menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>
+        <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/>
       </svg>
     </button>
   </header>
@@ -50,12 +61,12 @@
 
   <nav id="zoom" aria-label="Camera zoom and flip">
     <button class="round-sm" id="flip" aria-label="Switch front or back camera">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>
       </svg>
     </button>
     <div class="z-track" id="z-track" role="group" aria-label="Zoom levels">
-      <span class="z-pill" id="z-pill" aria-hidden="true"></span>
+      <span class="z-pill dim" id="z-pill" aria-hidden="true"></span>
     </div>
   </nav>
 
@@ -72,8 +83,8 @@
       <span class="shot-core" aria-hidden="true"></span>
     </button>
 
-    <button class="round" id="mode" aria-label="Switch to video mode">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button class="round mode-btn" id="mode" aria-label="Switch to video mode">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="2" y="6" width="14" height="12" rx="2"/>
         <path d="m16 10 6-3v10l-6-3"/>
       </svg>
@@ -153,8 +164,8 @@
   </div>
 </div>
 
-<script defer src="./config.js"></script>
-<script defer src="./exif.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="./config.js?v=2"></script>
+<script defer src="./exif.js?v=2"></script>
+<script defer src="./app.js?v=2"></script>
 </body>
 </html>
