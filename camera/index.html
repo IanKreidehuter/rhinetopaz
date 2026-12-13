@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Camera</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+main{height:100vh;height:100dvh;max-width:430px;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 14px)}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+button:disabled{opacity:.3}
+.round{width:40px;height:40px;border-radius:50%;background:#1c1c1ecc}
+header{display:flex;justify-content:space-between;padding:0 4px 8px}
+#view{position:relative;flex:1;min-height:0;border-radius:28px;overflow:hidden;background:#111}
+video#cam{width:100%;height:100%;object-fit:cover}
+#msg{position:absolute;inset:30% 24px auto;text-align:center;line-height:1.5}
+#dial{position:absolute;left:0;right:0;bottom:8px;height:96px}
+#name{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#ffd60a;color:#000;padding:3px 8px;border-radius:4px;font-size:11px}
+.dot{position:absolute;left:50%;top:42px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:4px solid #000a;outline:1px solid #fff8;transition:transform .25s}
+.dot.on{outline:0;border:0;background:none!important;width:36px;height:36px;margin:-7px 0 0 -18px}
+.dot svg{display:none}.dot.on svg{display:block}
+#zoom{display:flex;justify-content:space-between;align-items:center;padding:10px 6px}
+#zoom button{min-width:44px;height:32px;border-radius:16px}
+#zoom .on{background:#2c2c2e;color:#ffd60a;min-width:60px;font-size:16px}
+footer{display:flex;justify-content:space-between;align-items:center;padding:4px 18px 0}
+#thumb{width:44px;height:44px;border-radius:12px;background:#1c1c1e center/cover}
+#shot{width:74px;height:74px;border-radius:50%;border:5px solid #333;background:radial-gradient(#fff 35%,#aaa)}
+.vid #shot{background:radial-gradient(#ff453a 55%,#900)}
+#shot.rec{border-color:#ff453a;border-radius:22px}
+.vid #dial{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><button class="round" id="flash" aria-label="Flash" disabled>⚡︎</button><button class="round" id="menu" aria-label="Menu">•••</button></header>
+<div id="view"><video id="cam" autoplay playsinline muted></video><p id="msg">Starting camera…</p><div id="dial"><span id="name"></span></div></div>
+<nav id="zoom"><button id="flip" aria-label="Flip camera" style="font-size:20px">⟲</button></nav>
+<footer><button id="thumb" aria-label="Last capture"></button><button id="shot" aria-label="Capture"></button><button class="round" id="mode" aria-label="Switch photo or video">🎥</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), cam=$('cam');
+// name, dot color, saturate, contrast, brightness, sepia
+const F=[['NATURAL','#ddd',1,1,1,0],['ONYX','#777',0,1.25,.95,0],['SILVER','#bbb',0,.95,1.1,0],['WARM','#c8793f',1.15,1,1.02,.3],['VIVID','#d0453a',1.5,1.1,1,0],['FADE','#8a9a8c',.7,.85,1.1,.1]];
+let filter=0,zoom=1,digital=1,facing='environment',stream,ultra,video=false,rec,last;
+
+const css=()=>{const [,,s,c,b,p]=F[filter];return `saturate(${s}) contrast(${c}) brightness(${b}) sepia(${p})`};
+function paint(){
+  cam.style.filter=css();
+  cam.style.transform=`scale(${facing==='user'?-digital:digital},${digital})`;
+  $('name').textContent=F[filter][0];
+  document.querySelectorAll('.dot').forEach((d,i)=>{const n=i-filter;d.classList.toggle('on',!n);d.style.transform=`translate(${n*42}px,${n*n*4}px)`});
+  document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===zoom));
+}
+F.forEach((f,i)=>{const d=document.createElement('button');d.className='dot';d.style.background=f[1];d.setAttribute('aria-label',f[0]);
+  d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="1.4"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>';
+  d.onclick=()=>{filter=i;paint()};$('dial').append(d)});
+[.5,1,2,5].forEach(z=>{const b=document.createElement('button');b.dataset.z=z;b.textContent=(z<1?'.5':z)+'×';b.onclick=()=>setZoom(z);$('zoom').append(b)});
+
+async function start(deviceId){
+  stream?.getTracks().forEach(t=>t.stop());
+  try{
+    const size={width:{ideal:2560},height:{ideal:1920}};
+    stream=await navigator.mediaDevices.getUserMedia({video:deviceId?{deviceId:{exact:deviceId},...size}:{facingMode:facing,...size},audio:video});
+    cam.srcObject=stream;$('msg').textContent='';
+    const list=await navigator.mediaDevices.enumerateDevices();
+    ultra=list.find(d=>d.kind==='videoinput'&&/ultra/i.test(d.label));
+    document.querySelector('[data-z="0.5"]').disabled=facing==='user'||!ultra;
+    $('flash').disabled=!stream.getVideoTracks()[0].getCapabilities?.().torch;
+  }catch(e){$('msg').textContent='Camera unavailable. Allow camera access, and open this page over https.'}
+  paint();
+}
+async function setZoom(z){
+  if(rec)return;
+  const was=zoom;zoom=z;digital=1;
+  if(z<1)return start(ultra.deviceId);
+  if(was<1)await start();
+  const t=stream?.getVideoTracks()[0],max=t?.getCapabilities?.().zoom?.max;
+  if(max>=z)await t.applyConstraints({advanced:[{zoom:z}]});
+  else if(video)zoom=1;
+  else digital=z;
+  paint();
+}
+function photo(){
+  if(!cam.videoWidth)return;
+  const vw=cam.videoWidth,vh=cam.videoHeight,r=cam.clientWidth/cam.clientHeight;
+  const w=Math.round(Math.min(vw,vh*r)/digital),h=Math.round(w/r);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  if(facing==='user'){x.translate(w,0);x.scale(-1,1)}
+  x.drawImage(cam,(vw-w)/2,(vh-h)/2,w,h,0,0,w,h);
+  // Safari lacks canvas filters, so apply the look pixel by pixel
+  const img=x.getImageData(0,0,w,h),d=img.data,[,,s,k,b,p]=F[filter];
+  for(let i=0;i<d.length;i+=4){
+    const l=.213*d[i]+.715*d[i+1]+.072*d[i+2];
+    let [R,G,B]=[0,1,2].map(j=>((l+(d[i+j]-l)*s-127.5)*k+127.5)*b);
+    d[i]=R+p*(.393*R+.769*G+.189*B-R);
+    d[i+1]=G+p*(.349*R+.686*G+.168*B-G);
+    d[i+2]=B+p*(.272*R+.534*G+.131*B-B);
+  }
+  x.putImageData(img,0,0);
+  cam.animate([{opacity:0},{opacity:1}],200);
+  c.toBlob(blob=>keep(blob,'jpg'),'image/jpeg',.92);
+}
+function keep(blob,ext){
+  last=new File([blob],`IMG_${Date.now()}.${ext}`,{type:blob.type});
+  $('thumb').style.backgroundImage=ext==='jpg'?`url(${URL.createObjectURL(blob)})`:'none';
+  $('thumb').textContent=ext==='jpg'?'':'▶';
+}
+function record(){
+  if(rec){rec.stop();return}
+  if(!stream)return;
+  const parts=[];rec=new MediaRecorder(stream);
+  rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=()=>{const t=rec.mimeType;keep(new Blob(parts,{type:t}),t.includes('mp4')?'mp4':'webm');rec=null;$('shot').classList.remove('rec')};
+  rec.start();$('shot').classList.add('rec');
+}
+$('shot').onclick=()=>video?record():photo();
+$('thumb').onclick=()=>{
+  if(!last)return;
+  if(navigator.canShare?.({files:[last]}))return navigator.share({files:[last]}).catch(()=>{});
+  const a=document.createElement('a');a.href=URL.createObjectURL(last);a.download=last.name;a.click();
+};
+$('mode').onclick=()=>{if(rec)return;video=!video;filter=0;zoom=1;digital=1;$('mode').textContent=video?'📷':'🎥';document.querySelector('main').classList.toggle('vid',video);start()};
+$('flip').onclick=()=>{if(rec)return;facing=facing==='user'?'environment':'user';zoom=1;digital=1;start()};
+let torch=false;
+$('flash').onclick=()=>{torch=!torch;stream.getVideoTracks()[0].applyConstraints({advanced:[{torch}]});$('flash').style.color=torch?'#ffd60a':''};
+$('menu').onclick=()=>alert('Gallery and sign-in come next.');
+start();
+</script>
+</body>
+</html>
