@@ -2,132 +2,159 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Camera</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-main{height:100vh;height:100dvh;max-width:430px;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 14px)}
-button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
-button:disabled{opacity:.3}
-.round{width:40px;height:40px;border-radius:50%;background:#1c1c1ecc}
-header{display:flex;justify-content:space-between;padding:0 4px 8px}
-#view{position:relative;flex:1;min-height:0;border-radius:28px;overflow:hidden;background:#111}
-video#cam{width:100%;height:100%;object-fit:cover}
-#msg{position:absolute;inset:30% 24px auto;text-align:center;line-height:1.5}
-#dial{position:absolute;left:0;right:0;bottom:8px;height:96px}
-#name{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#ffd60a;color:#000;padding:3px 8px;border-radius:4px;font-size:11px}
-.dot{position:absolute;left:50%;top:42px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:4px solid #000a;outline:1px solid #fff8;transition:transform .25s}
-.dot.on{outline:0;border:0;background:none!important;width:36px;height:36px;margin:-7px 0 0 -18px}
-.dot svg{display:none}.dot.on svg{display:block}
-#zoom{display:flex;justify-content:space-between;align-items:center;padding:10px 6px}
-#zoom button{min-width:44px;height:32px;border-radius:16px}
-#zoom .on{background:#2c2c2e;color:#ffd60a;min-width:60px;font-size:16px}
-footer{display:flex;justify-content:space-between;align-items:center;padding:4px 18px 0}
-#thumb{width:44px;height:44px;border-radius:12px;background:#1c1c1e center/cover}
-#shot{width:74px;height:74px;border-radius:50%;border:5px solid #333;background:radial-gradient(#fff 35%,#aaa)}
-.vid #shot{background:radial-gradient(#ff453a 55%,#900)}
-#shot.rec{border-color:#ff453a;border-radius:22px}
-.vid #dial{display:none}
-</style>
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<main>
-<header><button class="round" id="flash" aria-label="Flash" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button><button class="round" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button></header>
-<div id="view"><video id="cam" autoplay playsinline muted></video><p id="msg">Starting camera…</p><div id="dial"><span id="name"></span></div></div>
-<nav id="zoom"><button id="flip" aria-label="Flip camera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></button></nav>
-<footer><button id="thumb" aria-label="Last capture"></button><button id="shot" aria-label="Capture"></button><button class="round" id="mode" aria-label="Switch photo or video"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></button></footer>
+<main id="app">
+  <header>
+    <button class="round" id="flash" aria-label="Toggle flash" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 2 4 14h7l-1 8 9-12h-7z"/>
+        <path class="slash" d="M3 3l18 18"/>
+      </svg>
+    </button>
+
+    <div class="status-pills" aria-live="polite">
+      <span class="pill pill-warn hidden" id="net-pill">OFFLINE</span>
+      <span class="pill pill-rec hidden" id="rec-pill">00:00</span>
+      <span class="pill pill-accent hidden" id="enh-pill">ENH</span>
+      <span class="pill pill-subtle hidden" id="gps-pill">GPS</span>
+    </div>
+
+    <button class="round" id="menu" aria-label="Camera settings and menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>
+      </svg>
+    </button>
+  </header>
+
+  <div id="view">
+    <video id="cam" autoplay playsinline muted></video>
+    <canvas id="xfade" aria-hidden="true"></canvas>
+    <div id="focus-ring" aria-hidden="true"></div>
+    <div id="zoom-badge" class="hidden" aria-live="polite">1.0x</div>
+    <div id="shutter-flash" aria-hidden="true"></div>
+    <p id="msg">Starting camera...</p>
+    <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+    <div id="dial" aria-label="Filter dial">
+      <span id="name">NATURAL</span>
+      <div id="dots" role="radiogroup" aria-label="Color filters"></div>
+    </div>
+  </div>
+
+  <nav id="zoom" aria-label="Camera zoom and flip">
+    <button class="round-sm" id="flip" aria-label="Switch front or back camera">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>
+      </svg>
+    </button>
+    <div class="z-track" id="z-track" role="group" aria-label="Zoom levels">
+      <span class="z-pill" id="z-pill" aria-hidden="true"></span>
+    </div>
+  </nav>
+
+  <footer>
+    <button id="thumb" aria-label="Inspect last capture">
+      <svg class="ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="ring-track" cx="24" cy="24" r="22" fill="none" stroke-width="2.5"/>
+        <circle class="ring-prog" id="upload-ring" cx="24" cy="24" r="22" fill="none" stroke-width="2.5"/>
+      </svg>
+      <span id="thumb-inner"></span>
+    </button>
+
+    <button id="shot" aria-label="Take photo">
+      <span class="shot-core" aria-hidden="true"></span>
+    </button>
+
+    <button class="round" id="mode" aria-label="Switch to video mode">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="6" width="14" height="12" rx="2"/>
+        <path d="m16 10 6-3v10l-6-3"/>
+      </svg>
+    </button>
+  </footer>
 </main>
-<script>
-if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname))location.replace(location.href.replace('http:','https:'));
-const $=id=>document.getElementById(id), cam=$('cam');
-// name, dot color, saturate, contrast, brightness, sepia
-const F=[['NATURAL','#ddd',1,1,1,0],['ONYX','#777',0,1.25,.95,0],['SILVER','#bbb',0,.95,1.1,0],['WARM','#c8793f',1.15,1,1.02,.3],['VIVID','#d0453a',1.5,1.1,1,0],['FADE','#8a9a8c',.7,.85,1.1,.1]];
-let filter=0,zoom=1,digital=1,facing='environment',stream,ultra,video=false,rec,last;
 
-const css=()=>{const [,,s,c,b,p]=F[filter];return `saturate(${s}) contrast(${c}) brightness(${b}) sepia(${p})`};
-function paint(){
-  cam.style.filter=css();
-  cam.style.transform=`scale(${facing==='user'?-digital:digital},${digital})`;
-  $('name').textContent=F[filter][0];
-  document.querySelectorAll('.dot').forEach((d,i)=>{const n=i-filter;d.classList.toggle('on',!n);d.style.transform=`translate(${n*42}px,${n*n*4}px)`});
-  document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===zoom));
-}
-F.forEach((f,i)=>{const d=document.createElement('button');d.className='dot';d.style.background=f[1];d.setAttribute('aria-label',f[0]);
-  d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="1.4"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>';
-  d.onclick=()=>{filter=i;paint()};$('dial').append(d)});
-[.5,1,2,5].forEach(z=>{const b=document.createElement('button');b.dataset.z=z;b.textContent=(z<1?'.5':z)+'×';b.onclick=()=>setZoom(z);$('zoom').append(b)});
+<!-- Settings bottom sheet -->
+<div class="sheet-backdrop hidden" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="menu-title">Camera settings</h2>
+      <button class="icon-close" data-close="menu-sheet" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
 
-async function start(deviceId){
-  stream?.getTracks().forEach(t=>t.stop());
-  try{
-    const size={width:{ideal:2560},height:{ideal:1920}};
-    stream=await navigator.mediaDevices.getUserMedia({video:deviceId?{deviceId:{exact:deviceId},...size}:{facingMode:facing,...size},audio:video});
-    cam.srcObject=stream;$('msg').textContent='';
-    const list=await navigator.mediaDevices.enumerateDevices();
-    ultra=list.find(d=>d.kind==='videoinput'&&/ultra/i.test(d.label));
-    document.querySelector('[data-z="0.5"]').disabled=facing==='user'||!ultra;
-    $('flash').disabled=!stream.getVideoTracks()[0].getCapabilities?.().torch;
-  }catch(e){$('msg').textContent=!isSecureContext?'This page is not secure. Turn on HTTPS for your site.':e.name==='NotAllowedError'?'Camera blocked. Allow it in your browser site settings, then reload.':'Camera unavailable ('+e.name+'). Close other camera apps, then reload.'}
-  paint();
-}
-async function setZoom(z){
-  if(rec)return;
-  const was=zoom;zoom=z;digital=1;
-  if(z<1)return start(ultra.deviceId);
-  if(was<1)await start();
-  const t=stream?.getVideoTracks()[0],max=t?.getCapabilities?.().zoom?.max;
-  if(max>=z)await t.applyConstraints({advanced:[{zoom:z}]});
-  else if(video)zoom=1;
-  else digital=z;
-  paint();
-}
-function photo(){
-  if(!cam.videoWidth)return;
-  const vw=cam.videoWidth,vh=cam.videoHeight,r=cam.clientWidth/cam.clientHeight;
-  const w=Math.round(Math.min(vw,vh*r)/digital),h=Math.round(w/r);
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const x=c.getContext('2d');
-  if(facing==='user'){x.translate(w,0);x.scale(-1,1)}
-  x.drawImage(cam,(vw-w)/2,(vh-h)/2,w,h,0,0,w,h);
-  // Safari lacks canvas filters, so apply the look pixel by pixel
-  const img=x.getImageData(0,0,w,h),d=img.data,[,,s,k,b,p]=F[filter];
-  for(let i=0;i<d.length;i+=4){
-    const l=.213*d[i]+.715*d[i+1]+.072*d[i+2];
-    let [R,G,B]=[0,1,2].map(j=>((l+(d[i+j]-l)*s-127.5)*k+127.5)*b);
-    d[i]=R+p*(.393*R+.769*G+.189*B-R);
-    d[i+1]=G+p*(.349*R+.686*G+.168*B-G);
-    d[i+2]=B+p*(.272*R+.534*G+.131*B-B);
-  }
-  x.putImageData(img,0,0);
-  cam.animate([{opacity:0},{opacity:1}],200);
-  c.toBlob(blob=>keep(blob,'jpg'),'image/jpeg',.92);
-}
-function keep(blob,ext){
-  last=new File([blob],`IMG_${Date.now()}.${ext}`,{type:blob.type});
-  $('thumb').style.backgroundImage=ext==='jpg'?`url(${URL.createObjectURL(blob)})`:'none';
-  $('thumb').innerHTML=ext==='jpg'?'':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
-}
-function record(){
-  if(rec){rec.stop();return}
-  if(!stream)return;
-  const parts=[];rec=new MediaRecorder(stream);
-  rec.ondataavailable=e=>parts.push(e.data);
-  rec.onstop=()=>{const t=rec.mimeType;keep(new Blob(parts,{type:t}),t.includes('mp4')?'mp4':'webm');rec=null;$('shot').classList.remove('rec')};
-  rec.start();$('shot').classList.add('rec');
-}
-$('shot').onclick=()=>video?record():photo();
-$('thumb').onclick=()=>{
-  if(!last)return;
-  if(navigator.canShare?.({files:[last]}))return navigator.share({files:[last]}).catch(()=>{});
-  const a=document.createElement('a');a.href=URL.createObjectURL(last);a.download=last.name;a.click();
-};
-$('mode').onclick=()=>{if(rec)return;video=!video;filter=0;zoom=1;digital=1;$('mode').innerHTML=video?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>';document.querySelector('main').classList.toggle('vid',video);start()};
-$('flip').onclick=()=>{if(rec)return;facing=facing==='user'?'environment':'user';zoom=1;digital=1;start()};
-let torch=false;
-$('flash').onclick=()=>{torch=!torch;stream.getVideoTracks()[0].applyConstraints({advanced:[{torch}]});$('flash').style.color=torch?'#ffd60a':''};
-$('menu').onclick=()=>alert('Gallery and sign-in come next.');
-start();
-</script>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Enhance</div>
+        <div class="setting-desc">Natural auto levels, contrast, saturation and light sharpening on capture</div>
+      </div>
+      <button class="toggle" id="opt-enhance" role="switch" aria-checked="false" aria-label="Toggle Enhance">
+        <span class="toggle-knob"></span>
+      </button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Save location (GPS)</div>
+        <div class="setting-desc">Off by default. Stripped from shared image files; only kept in metadata for you</div>
+      </div>
+      <button class="toggle" id="opt-gps" role="switch" aria-checked="false" aria-label="Toggle GPS metadata">
+        <span class="toggle-knob"></span>
+      </button>
+    </div>
+
+    <div class="setting-row setting-col">
+      <label class="setting-label" for="opt-copyright">Copyright name</label>
+      <input class="text-input" id="opt-copyright" type="text" maxlength="80" placeholder="Your name (Phase 2 uses Google Sign-In)">
+    </div>
+
+    <div class="setting-divider"></div>
+
+    <div class="setting-info" id="cap-info">Checking camera capabilities...</div>
+
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="btn-phase-signin" disabled>Sign in (Phase 2)</button>
+      <button class="btn-secondary" id="btn-phase-gallery" disabled>Gallery (Phase 4)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Last capture preview sheet -->
+<div class="sheet-backdrop hidden" id="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="sheet sheet-tall">
+    <div class="sheet-head">
+      <h2 id="preview-title">Last capture</h2>
+      <button class="icon-close" data-close="preview-sheet" aria-label="Close preview">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="preview-media" id="preview-media"></div>
+    <p class="preview-warn hidden" id="preview-warn"></p>
+
+    <div class="meta-grid" id="preview-meta"></div>
+
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="btn-download">Download</button>
+      <button class="btn-primary" id="btn-share">Share</button>
+    </div>
+  </div>
+</div>
+
+<script defer src="./config.js"></script>
+<script defer src="./exif.js"></script>
+<script defer src="./app.js"></script>
 </body>
 </html>
