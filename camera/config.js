@@ -45,7 +45,7 @@ window.CameraConfig = {
 
   // PUBLIC values only. Never put a GitHub token or any secret in this file.
   // 1) OAuth client ID from Google Cloud Console (Web application type)
-  googleClientId: '',
+  googleClientId: 'https://675230011997-i7lkihs6hof5vqm7fgcjh49mkvk36cgk.apps.googleusercontent.com',
   // 2) Web app URL from Apps Script > Deploy (ends with /exec)
-  appsScriptUrl: ''
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbw-FwsHtVAV9_IAZNlS8zUKkJ21apLJ-5Nhv-98u6v1DvBNFWB4xmaEVL1xz-Q4I_n1/exec'
 };
