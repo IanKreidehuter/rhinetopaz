@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Gallery</title>
+<link rel="stylesheet" href="./gallery.css?v=3">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="icon-btn" href="./" aria-label="Back to camera"><i class="ic" data-icon="back"></i></a>
+    <h1>Gallery</h1>
+    <div class="seg" role="tablist" aria-label="Which photos">
+      <button type="button" role="tab" id="tab-all" aria-selected="true">All</button>
+      <button type="button" role="tab" id="tab-mine" aria-selected="false">Mine</button>
+    </div>
+    <button type="button" class="icon-btn avatar-btn" id="account-btn" aria-label="Account"></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner hidden" id="banner" role="status">
+    <span id="banner-text"></span>
+    <button type="button" class="btn-chip" id="banner-btn">Sign in</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="state" id="state" role="status"></div>
+  <div id="sentinel" aria-hidden="true"></div>
+</main>
+
+<!-- Photo viewer -->
+<div class="viewer hidden" id="viewer" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="v-top">
+    <button type="button" class="v-btn" id="v-close" aria-label="Close viewer"><i class="ic" data-icon="close"></i></button>
+    <div class="v-spacer"></div>
+    <button type="button" class="v-btn hidden" id="v-vis" aria-label="Change visibility"><i class="ic" data-icon="lock"></i></button>
+    <button type="button" class="v-btn" id="v-info" aria-label="Photo details"><i class="ic" data-icon="info"></i></button>
+    <button type="button" class="v-btn" id="v-dl" aria-label="Download photo"><i class="ic" data-icon="download"></i></button>
+    <button type="button" class="v-btn hidden" id="v-del" aria-label="Delete photo"><i class="ic" data-icon="trash"></i></button>
+  </div>
+
+  <div class="v-stage" id="stage">
+    <img id="v-img" alt="" draggable="false">
+    <div class="v-spin hidden" id="v-spin" aria-hidden="true"></div>
+  </div>
+
+  <button type="button" class="v-nav prev" id="v-prev" aria-label="Previous photo"><i class="ic" data-icon="prev"></i></button>
+  <button type="button" class="v-nav next" id="v-next" aria-label="Next photo"><i class="ic" data-icon="next"></i></button>
+
+  <div class="v-zoom" aria-label="Zoom">
+    <button type="button" class="v-btn" id="z-out" aria-label="Zoom out"><i class="ic" data-icon="minus"></i></button>
+    <button type="button" class="v-btn" id="z-reset" aria-label="Fit to screen"><i class="ic" data-icon="fit"></i></button>
+    <button type="button" class="v-btn" id="z-in" aria-label="Zoom in"><i class="ic" data-icon="plus"></i></button>
+  </div>
+
+  <div class="v-cap" id="v-cap">
+    <div class="v-cap-name" id="v-name"></div>
+    <div class="v-cap-sub" id="v-sub"></div>
+  </div>
+</div>
+
+<!-- Details -->
+<div class="sheet-backdrop hidden" id="details" role="dialog" aria-modal="true" aria-labelledby="details-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="details-title">Details</h2>
+      <button type="button" class="icon-close" data-close="details" aria-label="Close details"><i class="ic" data-icon="close"></i></button>
+    </div>
+    <div class="meta-grid" id="meta"></div>
+    <div class="sheet-actions" id="details-actions"></div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="sheet-backdrop hidden" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <div class="sheet">
+    <h2 id="confirm-title"></h2>
+    <p class="sheet-text" id="confirm-text"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-secondary" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn-primary" id="confirm-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Account / sign in -->
+<div class="sheet-backdrop hidden" id="account" role="dialog" aria-modal="true" aria-labelledby="account-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="account-title">Account</h2>
+      <button type="button" class="icon-close" data-close="account" aria-label="Close account"><i class="ic" data-icon="close"></i></button>
+    </div>
+    <div class="account-row hidden" id="acc-row">
+      <span class="avatar" id="acc-avatar" aria-hidden="true"></span>
+      <div class="account-text">
+        <div class="account-name" id="acc-name"></div>
+        <div class="sheet-text" id="acc-email"></div>
+      </div>
+    </div>
+    <p class="sheet-text" id="acc-note"></p>
+    <div class="gsi-slot" id="gsi-slot"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-secondary hidden" id="acc-signout">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script defer src="./config.js?v=3"></script>
+<script defer src="./core.js?v=3"></script>
+<script defer src="./gallery.js?v=3"></script>
+</body>
+</html>
